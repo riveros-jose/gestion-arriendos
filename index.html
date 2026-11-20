@@ -4496,9 +4496,10 @@ async function submitContractUpdate(){
     if(motivo!=='solo_fecha' && Number(c.montoArriendoPactado||0)!==monto){
       const mesCambio = hoy.slice(0,7);
       // Se parte del historial completo (incluido el ajuste anterior inferido desde las notas, si
-      // lo hay) para que quede guardado de forma explícita y no se pierda al agregar este.
-      const previo = historialArriendoDe(c).filter(e=> e.desde!==mesCambio).map(e=>`${e.desde}:${e.monto}`);
-      previo.push(`${mesCambio}:${monto}`);
+      // lo hay) para que quede guardado de forma explícita y no se pierda al agregar este. Se
+      // guarda la fecha completa del ajuste (no solo el mes) para saber qué pagos fueron anteriores.
+      const previo = historialArriendoCrudo(c).filter(e=> e.mes!==mesCambio).map(e=>`${e.fecha||e.mes}:${e.monto}${e.manual?'!':''}`);
+      previo.push(`${hoy}:${monto}${motivo==='valor'?'!':''}`);
       c.historialArriendo = previo.join('|');
     }
     c.fechaFinContrato = fecha;
@@ -7785,17 +7786,60 @@ function th(tableId, key, label){
 // anterior. Se guarda como "AAAA-MM:monto|AAAA-MM:monto" en c.historialArriendo. Para contratos
 // que se ajustaron antes de que existiera este registro, se infiere con la fecha del último
 // ajuste (IPC o valor) y el monto vigente actual.
-function historialArriendoDe(c){
+// Fechas (ISO) de los ajustes de valor/IPC hechos desde "Renovar o finalizar contrato", leídas de
+// las notas que esa ventana deja en infoGeneral y del registro del último ajuste de IPC.
+function fechasAjustesValor(c){
+  const fechas = [];
+  if(c.ultimoAjusteIPCFecha) fechas.push(c.ultimoAjusteIPCFecha);
+  const etiquetas = ['ipc','valor'].map(k=> CU_MOTIVO_LABELS[k]);
+  const re = /\[(\d{2})\/(\d{2})\/(\d{4})\]\s*([^|]*)/g;
+  let m;
+  while((m = re.exec(c.infoGeneral||'')) !== null){
+    if(etiquetas.some(e=> m[4].trim().startsWith(e))) fechas.push(`${m[3]}-${m[2]}-${m[1]}`);
+  }
+  return fechas;
+}
+// Entradas tal como se guardaron: { mes:'AAAA-MM', fecha:'AAAA-MM-DD'|null, monto }.
+function historialArriendoCrudo(c){
   const lista = [];
   String(c.historialArriendo||'').split('|').forEach(t=>{
-    const [d,m] = t.split(':');
-    if(/^\d{4}-\d{2}$/.test(d||'') && Number(m)>0) lista.push({ desde:d, monto:Number(m) });
+    const [d,m0] = t.split(':');
+    const manual = String(m0||'').endsWith('!');
+    const m = String(m0||'').replace('!','');
+    const mm = /^(\d{4}-\d{2})(-\d{2})?$/.exec(d||'');
+    if(mm && Number(m)>0) lista.push({ mes:mm[1], fecha: mm[2] ? d : null, monto:Number(m), manual });
   });
   const ult = ultimaRenovacionContrato(c, ['ipc','valor']);
-  if(ult && Number(c.montoArriendoPactado)>0 && !lista.some(e=> e.desde >= ult.slice(0,7))){
-    lista.push({ desde: ult.slice(0,7), monto: Number(c.montoArriendoPactado) });
+  if(ult && Number(c.montoArriendoPactado)>0 && !lista.some(e=> e.mes >= ult.slice(0,7))){
+    const etqValor = CU_MOTIVO_LABELS['valor'];
+    const [yy,mo2,dd] = ult.split('-');
+    const manualInf = new RegExp('\\['+dd+'/'+mo2+'/'+yy+'\\]\\s*'+etqValor.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).test(c.infoGeneral||'');
+    lista.push({ mes: ult.slice(0,7), fecha: ult, monto: Number(c.montoArriendoPactado), manual: manualInf });
   }
-  return lista.sort((a,b)=> a.desde.localeCompare(b.desde));
+  return lista;
+}
+// Entradas con el mes desde el que realmente rige cada valor. Si el ajuste se registró DESPUÉS de
+// que ya había un pago de ese mismo mes (hecho antes de la fecha del ajuste), ese mes ya quedó
+// pagado con el valor anterior: el valor nuevo rige desde el mes siguiente. Sin esto, registrar el
+// ajuste a mitad de mes dejaba "deuda" en un mes que se había pagado completo.
+function historialArriendoDe(c){
+  const fechasConocidas = fechasAjustesValor(c);
+  return historialArriendoCrudo(c).map(e=>{
+    let fecha = e.fecha;
+    if(!fecha){
+      const delMes = fechasConocidas.filter(f=> f.slice(0,7)===e.mes).sort();
+      fecha = delMes.length ? delMes[delMes.length-1] : null;
+    }
+    // Un valor ingresado manualmente (motivo "valor") rige siempre desde el mes en que se guardó.
+    // Un ajuste por IPC no cambia un mes que ya se pagó completo antes de registrarlo.
+    let desde = e.mes;
+    if(!e.manual && fecha && payments.some(pg=> pg.contratoId===c.id && pg.fechaPago && pg.fechaPago.slice(0,7)===e.mes && pg.fechaPago < fecha)){
+      let y = Number(e.mes.slice(0,4)), mo = Number(e.mes.slice(5,7))+1;
+      if(mo>12){ mo = 1; y++; }
+      desde = `${y}-${String(mo).padStart(2,'0')}`;
+    }
+    return { desde, monto:e.monto };
+  }).sort((a,b)=> a.desde.localeCompare(b.desde));
 }
 // Valor que rige en ese mes según el historial, o null si el mes es anterior a todo cambio
 // registrado (en ese caso se usa el valor guardado en los pagos, como siempre).
