@@ -3265,7 +3265,10 @@ function renderConsumoPromedio(){
   const lecturas = computeReadingsWithConsumption();
   const globalSerie = svcSerieMensual(lecturas, servicio, '');
   const hastaKey = globalSerie.length ? globalSerie[globalSerie.length-1].year*12 + globalSerie[globalSerie.length-1].month : -1;
-  const serieScope = svcRellenar(svcSerieMensual(lecturas, servicio, scope), hastaKey);
+  // Para un arrendatario puntual los meses sin lectura solo se rellenan con cero hasta SU último mes
+  // con registro (no hasta el último mes de todos los demás). Sector y "todos" sí usan el último mes global.
+  const esArrendatario = scope && scope!=='S1' && scope!=='S2';
+  const serieScope = svcRellenar(svcSerieMensual(lecturas, servicio, scope), esArrendatario ? -1 : hastaKey);
 
   const years = [...new Set(serieScope.map(d=>d.year))].sort((a,b)=>a-b);
   const yActual = yearSel.value;
@@ -3312,7 +3315,7 @@ function renderConsumoPromedio(){
     return true;
   });
   const filasTabla = contratosTabla.map(c=>{
-    const prom = svcPromedioPeriodo(enAnio(svcRellenar(svcSerieMensual(lecturas, servicio, c.id), hastaKey)));
+    const prom = svcPromedioPeriodo(enAnio(svcRellenar(svcSerieMensual(lecturas, servicio, c.id), -1)));
     if(!prom) return null;
     const conLectura = enAnio(svcSerieMensual(lecturas, servicio, c.id)).length;
     return { c, prom, conLectura, sector: contratoSector(c.id) };
@@ -3322,7 +3325,7 @@ function renderConsumoPromedio(){
     const nf = v=> new Intl.NumberFormat('es-CL',{maximumFractionDigits:1}).format(v);
     const totalProm = svcPromedioPeriodo(enAnio(serieScope));
     const celdaR = 'text-align:right;white-space:nowrap;';
-    tablaEl.innerHTML = `<div style="font-weight:700;font-size:13px;margin:4px 0 6px;">Promedio mensual por arrendatario <span style="font-weight:400;color:var(--ink-soft);">(${esc(servicio)}${anio?' · '+anio:' · todo el periodo'}; los meses sin lectura cuentan como cero)</span></div>
+    tablaEl.innerHTML = `<div style="font-weight:700;font-size:13px;margin:4px 0 6px;">Promedio mensual por arrendatario <span style="font-weight:400;color:var(--ink-soft);">(${esc(servicio)}${anio?' · '+anio:' · todo el periodo'}; los meses sin lectura cuentan como cero, hasta el último mes con registro de cada arrendatario)</span></div>
     <div class="table-scroll"><table>
       <thead><tr><th>Arrendatario</th><th>Sector</th><th style="${celdaR}">Monto promedio</th><th style="${celdaR}">Consumo promedio (${unidad})</th><th style="${celdaR}">Costo por ${unidad}</th><th style="${celdaR}">Meses con lectura</th></tr></thead>
       <tbody>${filasTabla.map(f=>`<tr>
