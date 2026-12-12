@@ -1281,7 +1281,7 @@
 
       <div class="card" id="svc-consumo-card">
         <h2>📊 Consumo promedio por mes</h2>
-        <div class="subtitle" style="margin-bottom:10px;">Promedio entre los arrendatarios que tuvieron lectura ese mes (la primera lectura de cada medidor no cuenta, porque aún no tiene consumo). Los meses sin ninguna lectura aparecen en cero y también cuentan en los promedios.</div>
+        <div class="subtitle" style="margin-bottom:10px;">El primer gráfico muestra el monto total registrado de cada mes y si está pagado; el consumo es el promedio entre los arrendatarios que tuvieron lectura ese mes (la primera lectura de cada medidor no cuenta, porque aún no tiene consumo). Los meses sin ninguna lectura aparecen en cero y también cuentan en los promedios.</div>
         <div class="form-compact" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;max-width:640px;">
           <div class="field" style="flex:1;min-width:200px;"><label>Arrendatario o sector</label><select class="filter" id="svc-chart-scope" style="margin-bottom:0;min-width:0;width:100%;"></select></div>
           <div class="field" style="max-width:120px;flex:0 0 auto;"><label>Servicio</label><select id="svc-chart-servicio"><option value="Agua">💧 Agua</option><option value="Luz">⚡ Luz</option><option value="Gas">🔥 Gas</option></select></div>
@@ -1293,11 +1293,12 @@
             <button type="button" class="chart-group-arrow-btn" data-dir="up" title="Ver agrupado por año">⬆️</button>
             <button type="button" class="chart-group-arrow-btn" data-dir="down" title="Ver más detalle">⬇️</button>
           </div>
-          <div id="svc-chart-monto"></div>
+          <div id="svc-chart-pagos"></div>
           <div id="svc-chart-consumo" style="margin-top:14px;"></div>
-          <div id="svc-chart-pagos" style="margin-top:14px;"></div>
+          <div id="svc-chart-costo" style="margin-top:14px;"></div>
           <div id="svc-chart-toggle"></div>
         </div>
+        <div id="svc-chart-tabla" style="margin-top:16px;"></div>
       </div>
     </div>
 
@@ -3139,7 +3140,7 @@ function svcFormatCorto(v, esMonto){
   return v>=100 ? String(Math.round(v)) : v.toFixed(1).replace('.',',');
 }
 
-function svcBarChartHtml(rows, key, esMonto, unidad, color, titulo, lineKey){
+function svcBarChartHtml(rows, key, esMonto, unidad, color, titulo, lineKey, subtitulo){
   if(!rows.length) return '';
   const esMobile = window.innerWidth <= 860;
   const colW = esMobile ? 34 : 42, gap = 10, padT = 28, padB = 52, chartH = 170, padAxis = 58;
@@ -3179,7 +3180,7 @@ function svcBarChartHtml(rows, key, esMonto, unidad, color, titulo, lineKey){
     leyendaLinea = `<div style="font-size:11.5px;color:var(--ink-soft);margin-bottom:2px;"><span style="color:#C98A1B;font-weight:700;">- - ●</span> Costo por ${esc(unidad)} (línea, escala propia: tope ${money(Math.round(maxC))}) — toca un punto para ver el valor</div>`;
   }
   const axis = [0,0.5,1].map(f=>`<text x="${padAxis-8}" y="${zeroY-f*chartH+3}" font-size="9.5" text-anchor="end" fill="var(--ink-soft)">${esMonto ? money(Math.round(max*f)) : svcFormatCorto(max*f,false)}</text>`).join('');
-  return `<div style="font-weight:700;font-size:13px;margin:4px 0 2px;">${esc(titulo)} <span style="font-weight:400;color:var(--ink-soft);">${esMonto?'($ por arrendatario)':'('+esc(unidad)+' por arrendatario)'}</span></div>${leyendaLinea}
+  return `<div style="font-weight:700;font-size:13px;margin:4px 0 2px;">${esc(titulo)} <span style="font-weight:400;color:var(--ink-soft);">${esc(subtitulo || (esMonto?'($ por arrendatario)':'('+unidad+' por arrendatario)'))}</span></div>${leyendaLinea}
   <div class="chart-scroll-area">
     <div class="chart-axis-col"><svg viewBox="0 0 ${padAxis} ${h}" width="${padAxis}" height="${h}" style="display:block;">${axis}</svg></div>
     <div class="chart-bars-col svc-bars-col"><svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="display:block;">${svg}</svg></div>
@@ -3245,10 +3246,11 @@ function renderConsumoPromedio(){
   const servSel = document.getElementById('svc-chart-servicio');
   const yearSel = document.getElementById('svc-chart-year');
   const resumenEl = document.getElementById('svc-chart-resumen');
-  const montoEl = document.getElementById('svc-chart-monto');
+  const costoEl = document.getElementById('svc-chart-costo');
   const consumoEl = document.getElementById('svc-chart-consumo');
   const toggleEl = document.getElementById('svc-chart-toggle');
   const pagosEl = document.getElementById('svc-chart-pagos');
+  const tablaEl = document.getElementById('svc-chart-tabla');
 
   // Opciones del selector: todos, cada sector y los arrendatarios que tienen lecturas.
   const conLecturas = contracts.filter(c=> readings.some(r=>r.contratoId===c.id));
@@ -3291,15 +3293,55 @@ function renderConsumoPromedio(){
 
   const filas = svcAgrupar(enAnio(serieScope), svcChartNivel);
   if(!filas.length){
-    montoEl.innerHTML = `<div class="empty">No hay consumos calculables de ${esc(servicio)} para ${esc(nombreScope)}${anio?' en '+anio:''}.</div>`;
-    consumoEl.innerHTML = ''; pagosEl.innerHTML = ''; toggleEl.innerHTML = '';
+    pagosEl.innerHTML = `<div class="empty">No hay consumos calculables de ${esc(servicio)} para ${esc(nombreScope)}${anio?' en '+anio:''}.</div>`;
+    consumoEl.innerHTML = ''; costoEl.innerHTML = ''; toggleEl.innerHTML = ''; tablaEl.innerHTML = '';
     return;
   }
   const total = filas.length;
   const visibles = svcChartVerTodo ? filas : filas.slice(-12);
-  montoEl.innerHTML = svcBarChartHtml(visibles, 'monto', true, unidad, 'var(--azul)', 'Monto promedio');
-  consumoEl.innerHTML = svcBarChartHtml(visibles, 'consumo', false, unidad, 'var(--teal-dark)', 'Consumo promedio', 'costo');
+  consumoEl.innerHTML = svcBarChartHtml(visibles, 'consumo', false, unidad, 'var(--teal-dark)', 'Consumo promedio');
+  // Costo por unidad: gráfico independiente (los meses sin consumo no tienen costo y quedan en 0).
+  costoEl.innerHTML = svcBarChartHtml(visibles.map(d=>({...d, costo: d.costo||0})), 'costo', true, unidad, '#C98A1B', 'Costo por '+unidad, null, '($ por '+unidad+')');
   pagosEl.innerHTML = svcPagosChartHtml(visibles, filas);
+  // Tabla: promedio mensual de cada arrendatario (mismo servicio, año y filtro de sector/arrendatario
+  // que los gráficos). Los meses sin lectura cuentan como cero, igual que en el resto.
+  const contratosTabla = conLecturas.filter(c=>{
+    if(scope==='S1') return contratoSector(c.id)===1;
+    if(scope==='S2') return contratoSector(c.id)===2;
+    if(scope) return c.id===scope;
+    return true;
+  });
+  const filasTabla = contratosTabla.map(c=>{
+    const prom = svcPromedioPeriodo(enAnio(svcRellenar(svcSerieMensual(lecturas, servicio, c.id), hastaKey)));
+    if(!prom) return null;
+    const conLectura = enAnio(svcSerieMensual(lecturas, servicio, c.id)).length;
+    return { c, prom, conLectura, sector: contratoSector(c.id) };
+  }).filter(Boolean).sort((a,b)=> b.prom.monto - a.prom.monto);
+  if(!filasTabla.length){ tablaEl.innerHTML = ''; }
+  else {
+    const nf = v=> new Intl.NumberFormat('es-CL',{maximumFractionDigits:1}).format(v);
+    const totalProm = svcPromedioPeriodo(enAnio(serieScope));
+    const celdaR = 'text-align:right;white-space:nowrap;';
+    tablaEl.innerHTML = `<div style="font-weight:700;font-size:13px;margin:4px 0 6px;">Promedio mensual por arrendatario <span style="font-weight:400;color:var(--ink-soft);">(${esc(servicio)}${anio?' · '+anio:' · todo el periodo'}; los meses sin lectura cuentan como cero)</span></div>
+    <div class="table-scroll"><table>
+      <thead><tr><th>Arrendatario</th><th>Sector</th><th style="${celdaR}">Monto promedio</th><th style="${celdaR}">Consumo promedio (${unidad})</th><th style="${celdaR}">Costo por ${unidad}</th><th style="${celdaR}">Meses con lectura</th></tr></thead>
+      <tbody>${filasTabla.map(f=>`<tr>
+        <td>${esc(contractLabel(f.c.id))}${isActiveContract(f.c)?'':' <span class="tag tag-pending">Histórico</span>'}</td>
+        <td>${f.sector ? 'Sector '+f.sector : '—'}</td>
+        <td style="${celdaR}font-weight:700;">${money(Math.round(f.prom.monto))}</td>
+        <td style="${celdaR}">${nf(f.prom.consumo)}</td>
+        <td style="${celdaR}">${f.prom.costo!==null ? money(Math.round(f.prom.costo)) : '—'}</td>
+        <td style="${celdaR}">${f.conLectura} de ${f.prom.meses}</td>
+      </tr>`).join('')}</tbody>
+      <tfoot><tr style="font-weight:700;background:var(--teal-soft);">
+        <td colspan="2">Promedio general (${esc(nombreScope)})</td>
+        <td style="${celdaR}">${totalProm ? money(Math.round(totalProm.monto)) : '—'}</td>
+        <td style="${celdaR}">${totalProm ? nf(totalProm.consumo) : '—'}</td>
+        <td style="${celdaR}">${totalProm && totalProm.costo!==null ? money(Math.round(totalProm.costo)) : '—'}</td>
+        <td></td>
+      </tr></tfoot>
+    </table></div>`;
+  }
   toggleEl.innerHTML = total>12 ? `<div style="text-align:center;margin-top:12px"><button type="button" class="btn btn-secondary" onclick="svcChartVerTodo=!svcChartVerTodo;renderConsumoPromedio();">${svcChartVerTodo ? 'Ver solo los últimos 12' : `Ver todo (${total})`}</button></div>` : '';
   // Parte posicionado en lo más reciente (derecha), igual que el histograma de Resumen.
   document.querySelectorAll('#svc-consumo-card .svc-bars-col').forEach(el=>{ el.scrollLeft = el.scrollWidth; });
