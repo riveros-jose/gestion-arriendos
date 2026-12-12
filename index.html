@@ -11,11 +11,11 @@
 <title>Gestión de Arriendos</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='white' stroke='%232B6F5C' stroke-width='4'/%3E%3Ctext x='50' y='74' font-size='72' text-anchor='middle'%3E%F0%9F%8F%A0%3C/text%3E%3C/svg%3E">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="https://apis.google.com/js/api.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://apis.google.com/js/api.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
 <style>
   :root{
     --paper:#EEF1EF;
@@ -393,17 +393,6 @@
   .card-index{font-family:'Fraunces',serif;font-size:16px;font-weight:600;color:var(--ink-soft);}
   .searchable-select{position:relative;margin-bottom:14px;}
   .searchable-select input{width:100%;}
-  #sx-picker-overlay{position:fixed;inset:0;z-index:10005;background:var(--card);display:none;flex-direction:column;}
-  #sx-picker-overlay .sx-head{display:flex;align-items:center;gap:10px;padding:14px 16px 8px;}
-  #sx-picker-overlay .sx-title{flex:1;font-family:'Fraunces',serif;font-weight:700;font-size:18px;color:var(--ink);}
-  #sx-picker-overlay .sx-close{border:none;background:var(--paper);border-radius:8px;width:36px;height:36px;font-size:18px;cursor:pointer;color:var(--ink);}
-  #sx-picker-overlay .sx-search{margin:0 16px 10px;padding:12px 14px;font-size:16px;border:1px solid var(--border);border-radius:10px;width:calc(100% - 32px);}
-  #sx-picker-overlay .sx-list{flex:1;overflow-y:auto;padding:0 8px 24px;-webkit-overflow-scrolling:touch;}
-  #sx-picker-overlay .sx-item{padding:14px 12px;border-bottom:1px solid var(--border);font-size:15px;cursor:pointer;}
-  #sx-picker-overlay .sx-item:active{background:var(--paper);}
-  #sx-picker-overlay .sx-item.sx-selected{background:var(--paper);color:var(--teal-dark);font-weight:700;}
-  #sx-picker-overlay .sx-item.sx-reset{color:var(--teal-dark);font-weight:600;}
-  #sx-picker-overlay .sx-empty{padding:20px;text-align:center;color:var(--ink-soft);font-size:14px;}
   .searchable-dropdown{position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:6px;max-height:220px;overflow-y:auto;z-index:80;box-shadow:0 8px 20px rgba(0,0,0,0.14);margin-top:4px;}
   .dropdown-item{padding:11px 12px;font-size:13.5px;cursor:pointer;white-space:normal;line-height:1.35;}
   .dropdown-item:hover{background:var(--teal-soft);}
@@ -587,6 +576,7 @@
     .btn-row .btn{width:100%;}
     .page-header-actions{gap:6px;}
   }
+.chart-pill{cursor:pointer;}
 </style>
 </head>
 <body>
@@ -625,7 +615,7 @@
   </div>
 </div>
 
-<div id="table-modal-overlay" class="result-modal-overlay" style="display:none;align-items:stretch;justify-content:stretch;padding:0;">
+<div id="table-modal-overlay" class="result-modal-overlay" style="display:none;align-items:stretch;justify-content:stretch;padding:0;" onclick="if(event.target===this) closeTableModal();">
   <div class="result-modal-card" style="max-width:none;width:100%;height:100%;text-align:left;display:flex;flex-direction:column;padding:20px;box-sizing:border-box;">
     <div class="result-modal-title" id="table-modal-title" style="text-align:left;flex-shrink:0;"></div>
     <div id="table-modal-content" style="flex:1;overflow-y:auto;margin:12px 0 16px;min-height:0;"></div>
@@ -636,12 +626,12 @@
   </div>
 </div>
 
-<div id="edit-payment-overlay" class="result-modal-overlay" style="display:none;z-index:10002;">
+<div id="edit-payment-overlay" class="result-modal-overlay" style="display:none;z-index:10002;" onclick="if(event.target===this) closeEditPaymentModal();">
   <div class="result-modal-card" style="max-width:440px;width:100%;text-align:left;">
     <div class="result-modal-title" style="text-align:left;">💵 Editar pago</div>
     <input type="hidden" id="epm-id">
     <div class="field" style="margin-bottom:12px;"><label>Arrendatario</label><div id="epm-contrato-label" style="font-weight:600;padding:8px 0;font-size:14px;"></div></div>
-    <div class="field" style="margin-bottom:12px;"><label>Fecha de pago *</label><input type="date" id="epm-fechaPago"></div>
+    <div class="field" style="margin-bottom:12px;"><label>Fecha de pago</label><input type="date" id="epm-fechaPago" required></div>
     <div class="field" style="margin-bottom:12px;"><label>Monto pagado ($)</label><input type="text" inputmode="numeric" class="money-mask" id="epm-montoPagado" placeholder="0"></div>
     <div class="field" style="margin-bottom:12px;"><label>Descuentos aplicados ($)</label><input type="text" inputmode="numeric" class="money-mask" id="epm-descuentos"></div>
     <div class="field" style="margin-bottom:12px;"><label>Medio de pago</label>
@@ -1041,7 +1031,7 @@
           <input type="hidden" id="pay-id">
           <div class="grid">
             <div class="field full"><label>Contrato (Arrendatario — Propiedad)</label><select id="pay-contratoId" required></select></div>
-            <div class="field"><label>Fecha de pago *</label><input id="pay-fechaPago" type="date"><span class="date-hint" id="pay-fechaPago-hint"></span></div>
+            <div class="field"><label>Fecha de pago</label><input id="pay-fechaPago" type="date" required><span class="date-hint" id="pay-fechaPago-hint"></span></div>
             <div class="field">
               <label>Monto pagado ($)</label>
               <input id="pay-montoPagado" type="text" inputmode="numeric" class="money-mask" placeholder="0">
@@ -1241,7 +1231,7 @@
           <div class="grid">
             <div class="field full"><label>Arrendatario (Contrato)</label><select id="r-contratoId" required></select></div>
             <div class="field"><label>Servicio</label><select id="r-servicio"><option value="Agua">💧 Agua</option><option value="Luz">⚡ Luz</option><option value="Gas">🔥 Gas</option></select></div>
-            <div class="field"><label>Fecha de lectura *</label><input id="r-fechaLectura" type="date"><span class="status-msg" id="r-fechaAnterior-hint" style="display:block;margin-top:2px;"></span></div>
+            <div class="field"><label>Fecha de lectura</label><input id="r-fechaLectura" type="date" required><span class="status-msg" id="r-fechaAnterior-hint" style="display:block;margin-top:2px;"></span></div>
             <div class="field full"><label>N° Medidor</label><input id="r-medidor" type="text" placeholder="Ej: 1" maxlength="10"><span class="status-msg" id="r-medidor-hint" style="display:block;margin-top:2px;"></span></div>
             <div class="field"><label>Lectura actual</label><input id="r-lecturaActual" type="number" step="0.01" required><span class="status-msg" id="r-lecturaAnterior-hint" style="display:block;margin-top:2px;"></span></div>
             <div class="field"><label>Valor $/unidad (m³ o kWh)</label><input id="r-valorUnitario" type="number" step="0.01" required readonly><span class="status-msg" id="r-valorUnitario-hint" style="display:block;margin-top:2px;"></span></div>
@@ -2123,11 +2113,11 @@ function buildWorkbook(){
     proximaDecisionMotivo: c.proximaDecisionMotivo||'', proximaDecisionFecha: c.proximaDecisionFecha||'',
     proximaDecisionMonto: c.proximaDecisionMonto||'', proximaDecisionComentarios: c.proximaDecisionComentarios||'',
     proximaDecisionRegistrada: c.proximaDecisionRegistrada||'', recordatorioLecturaMes: c.recordatorioLecturaMes||'',
-    ultimoAjusteIPCPorcentaje: c.ultimoAjusteIPCPorcentaje||'', ultimoAjusteIPCFecha: c.ultimoAjusteIPCFecha||'', historialArriendo: c.historialArriendo||'',
+    ultimoAjusteIPCPorcentaje: c.ultimoAjusteIPCPorcentaje||'', ultimoAjusteIPCFecha: c.ultimoAjusteIPCFecha||'',
     contratoDocUrl: c.contratoDocUrl||'', contratoDocNombre: c.contratoDocNombre||''
   })) : [{}];
   const wsCon = XLSX.utils.json_to_sheet(contractRows);
-  applyColumnFormats(wsCon, ['id','direccion','nemo','tenantId','propiedadIds','fechaInicioContrato','fechaEntregaPropiedad','fechaFinContrato','mesesGracia','tipoContrato','periodoContrato','duracionMeses','tipoAjusteIPC','montoArriendoPactado','diaPago','mesesAdelantado','diasAnticipacionTermino','garantia','garantiaFechaPago','infoGeneral','activo','fechaTermino','deudaPactada','garantiaDevueltaMonto','garantiaDevueltaFecha','proximaDecisionMotivo','proximaDecisionFecha','proximaDecisionMonto','proximaDecisionComentarios','proximaDecisionRegistrada','recordatorioLecturaMes','ultimoAjusteIPCPorcentaje','ultimoAjusteIPCFecha','historialArriendo','contratoDocUrl','contratoDocNombre']);
+  applyColumnFormats(wsCon, ['id','direccion','nemo','tenantId','propiedadIds','fechaInicioContrato','fechaEntregaPropiedad','fechaFinContrato','mesesGracia','tipoContrato','periodoContrato','duracionMeses','tipoAjusteIPC','montoArriendoPactado','diaPago','mesesAdelantado','diasAnticipacionTermino','garantia','garantiaFechaPago','infoGeneral','activo','fechaTermino','deudaPactada','garantiaDevueltaMonto','garantiaDevueltaFecha','proximaDecisionMotivo','proximaDecisionFecha','proximaDecisionMonto','proximaDecisionComentarios','proximaDecisionRegistrada','recordatorioLecturaMes','ultimoAjusteIPCPorcentaje','ultimoAjusteIPCFecha','contratoDocUrl','contratoDocNombre']);
   styleWorksheet(wsCon, [10,28,22,10,14,14,14,14,10,14,14,14,10,12,10,10,14,16,12,32,8,14,14,14,14,18,16,14,32,16,16,16,16,32,28]);
   XLSX.utils.book_append_sheet(wb, wsCon, 'Contratos');
 
@@ -2366,7 +2356,7 @@ function loadFromWorkbook(arrayBuffer){
   }
 }
 
-async function driveSyncInterno(isInitialLoad){
+async function driveSyncInterno(isInitialLoad, intento = 0){
   if(!driveToken){ showDriveGate(); setGateChecking(false); return false; }
   let ok = false;
   try{
@@ -2443,6 +2433,15 @@ async function driveSyncInterno(isInitialLoad){
     if(getRememberedFileId() === driveFileId){ forgetFileId(); }
     driveFileId = null;
     const esTokenExpirado = /token expirado/i.test(e.message||'');
+    const esErrorDeRed = /failed to fetch|networkerror|load failed|network request failed/i.test(e.message||'');
+    if(esErrorDeRed && intento < 3){
+      // Falla de conexión (señal débil, cambio de red, la app recién abierta desde el ícono):
+      // casi siempre se resuelve sola, así que se reintenta unos segundos después en vez de
+      // mostrar un error de inmediato.
+      setDriveStatus('conexión inestable, reintentando… ('+(intento+1)+'/3)', false);
+      await new Promise(r=> setTimeout(r, 2500*(intento+1)));
+      return driveSyncInterno(isInitialLoad, intento+1);
+    }
     if(esTokenExpirado){
       driveToken = null;
       setDriveStatus('sesión expirada, reconectando…', false);
@@ -2451,7 +2450,7 @@ async function driveSyncInterno(isInitialLoad){
       // No es un problema de sesión (ej. archivo sin permiso o inaccesible): se muestra el
       // motivo real en vez de intentar una reconexión silenciosa que no da ninguna señal visible.
       setDriveStatus('error al leer el archivo — revisa el aviso', false);
-      alert('No se pudo cargar el archivo desde Google Drive.\n\n'+(e.message||'Error desconocido')+'\n\nVerifica que el archivo esté compartido contigo con permiso de Editor, e intenta elegirlo de nuevo con el selector (📂).');
+      alert((esErrorDeRed ? 'No hay conexión estable con Google Drive (se reintentó 3 veces). Revisa tu señal o wifi y toca "Sincronizar" para volver a intentar. Tus datos en Drive no se modificaron.\n\n' : 'No se pudo cargar el archivo desde Google Drive.\n\n')+(e.message||'Error desconocido')+'\n\nVerifica que el archivo esté compartido contigo con permiso de Editor, e intenta elegirlo de nuevo con el selector (📂).');
     }
   } finally {
   }
@@ -2833,14 +2832,7 @@ function convertDateInput(input){
 document.addEventListener('reset', e=>{
   if(!(e.target instanceof HTMLFormElement)) return;
   setTimeout(()=>{
-    // Se resincroniza desde lo que se VE en el campo, no se borra a ciegas: si justo después del
-    // .reset() el código le puso una fecha por defecto (por ejemplo la de hoy), el campo la
-    // mostraba pero este paso la borraba por dentro — parecía seleccionada y no se guardaba.
-    e.target.querySelectorAll('input.cal-input').forEach(inp=>{
-      const visible = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').get.call(inp).trim();
-      const m = visible.match(/^(\d{2})[\/-](\d{2})[\/-](\d{4})$/);
-      inp.dataset.isoValue = m ? `${m[3]}-${m[2]}-${m[1]}` : '';
-    });
+    e.target.querySelectorAll('input.cal-input').forEach(inp=>{ inp.dataset.isoValue = ''; });
   }, 0);
 });
 function scanAndConvertDateInputs(root){
@@ -2875,6 +2867,22 @@ const formatMM = n => {
   const mm = Number(n)/1000000;
   return mm.toLocaleString('es-CL',{minimumFractionDigits:1,maximumFractionDigits:1})+'MM';
 };
+// Al tocar una etiqueta (cuadrito) de un gráfico se muestra el valor completo, sin redondear.
+document.addEventListener('click', ev=>{
+  const prev = document.getElementById('chart-tip');
+  const pill = ev.target.closest && ev.target.closest('.chart-pill');
+  if(prev) prev.remove();
+  if(!pill) return;
+  const tip = document.createElement('div');
+  tip.id = 'chart-tip';
+  tip.textContent = pill.getAttribute('data-tip');
+  tip.style.cssText = 'position:fixed;z-index:10001;background:#16261F;color:#fff;font:600 13px Inter,sans-serif;padding:8px 12px;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.3);max-width:80vw;pointer-events:none;';
+  document.body.appendChild(tip);
+  const r = pill.getBoundingClientRect(), tw = tip.offsetWidth;
+  tip.style.left = Math.max(8, Math.min(window.innerWidth - tw - 8, r.left + r.width/2 - tw/2)) + 'px';
+  tip.style.top = Math.max(8, r.top - tip.offsetHeight - 8) + 'px';
+  setTimeout(()=>{ if(tip.parentNode) tip.remove(); }, 4000);
+});
 const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const mesActualKey = ()=> fechaHoyChile().slice(0,7);
 
@@ -3367,7 +3375,6 @@ document.getElementById('form-arrendatario-contrato').addEventListener('submit',
     cObj.activo = anterior.activo!==undefined ? anterior.activo : true;
     if(anterior.fechaTermino) cObj.fechaTermino = anterior.fechaTermino;
     if(anterior.deudaPactada!==undefined) cObj.deudaPactada = anterior.deudaPactada;
-    if(anterior.historialArriendo) cObj.historialArriendo = anterior.historialArriendo;
     // El documento del contrato (si ya se había generado uno antes) no se pierde al editar los
     // demás datos del contrato — se conserva, a menos que se genere uno nuevo desde su tarjeta.
     if(anterior.contratoDocUrl){ cObj.contratoDocUrl = anterior.contratoDocUrl; cObj.contratoDocNombre = anterior.contratoDocNombre; }
@@ -3683,13 +3690,6 @@ document.getElementById('form-pago').addEventListener('submit', async e=>{
   const obj = { id: editingPay || uid() };
   payFields.forEach(f=> obj[f] = MONEY_COLUMNS.includes(f) ? rawMoneyValue(document.getElementById('pay-'+f).value) : document.getElementById('pay-'+f).value);
 
-  // La fecha de pago es obligatoria (no solo por el atributo required del navegador, que algunos
-  // móviles no hacen respetar bien con campos de fecha).
-  if(!obj.fechaPago){
-    showResultModal('Falta la fecha de pago. Es obligatoria para guardar el pago.', false);
-    return;
-  }
-
   // El monto pagado ya no es obligatorio — se puede registrar solo un descuento (por ejemplo,
   // un ajuste o condonación) sin que exista un pago en efectivo/transferencia asociado. Pero
   // al menos uno de los dos (monto o descuento) tiene que ser mayor a $0.
@@ -3774,7 +3774,7 @@ async function submitEditPaymentModal(){
   const p = payments.find(x=>x.id===id);
   if(!p) return;
   if(!document.getElementById('epm-fechaPago').value){
-    showResultModal('Falta la fecha de pago. Es obligatoria para guardar el pago.', false);
+    alert('Ingresa la fecha de pago — es obligatoria.');
     return;
   }
   const montoPagado = rawMoneyValue(document.getElementById('epm-montoPagado').value);
@@ -3839,12 +3839,8 @@ async function deletePayment(id){
 }
 
 document.getElementById('export-payments-btn').addEventListener('click', ()=>{
-  // Respeta el filtro de contrato (vigente o histórico) aplicado arriba del historial: se exporta
-  // lo mismo que se está viendo, no todos los pagos.
-  const filtroContrato = document.getElementById('h-contratoId-activo').value || document.getElementById('h-contratoId-historico').value;
-  const pagosAExportar = filtroContrato ? payments.filter(p=> p.contratoId===filtroContrato) : payments;
-  if(!pagosAExportar.length){ alert(filtroContrato ? 'No hay pagos registrados para este filtro.' : 'No hay pagos registrados para exportar.'); return; }
-  const rows = pagosAExportar
+  if(!payments.length){ alert('No hay pagos registrados para exportar.'); return; }
+  const rows = payments
     .slice()
     .sort((a,b)=> (a.fechaPago||'').localeCompare(b.fechaPago||''))
     .map(p=>{
@@ -3857,7 +3853,7 @@ document.getElementById('export-payments-btn').addEventListener('click', ()=>{
         fechaPago: p.fechaPago,
         montoPagado: Number(p.montoPagado||0),
         descuentos: Number(p.descuentos||0),
-        valorArriendo: valorArriendoDePago(p),
+        valorArriendo: Number(p.valorArriendo||0),
         MedioPago: p.medioPago,
         Comentarios: p.comentarios
       };
@@ -4085,23 +4081,6 @@ function contractEndDate(c){
   return null;
 }
 
-// Fecha (ISO) de la última vez que se renovó/ajustó el contrato desde "Renovar o finalizar
-// contrato" (solo fecha, IPC o valor). Se lee de las notas que esa ventana deja en infoGeneral
-// ("[dd/mm/aaaa] Motivo — ...") y del registro del último ajuste de IPC, para que también valga
-// para renovaciones hechas antes de que existiera este chequeo.
-function ultimaRenovacionContrato(c, motivos){
-  let ultima = c.ultimoAjusteIPCFecha || '';
-  const etiquetas = (motivos || ['solo_fecha','ipc','valor']).map(k=> CU_MOTIVO_LABELS[k]);
-  const re = /\[(\d{2})\/(\d{2})\/(\d{4})\]\s*([^|]*)/g;
-  let m;
-  while((m = re.exec(c.infoGeneral||'')) !== null){
-    if(!etiquetas.some(e=> m[4].trim().startsWith(e))) continue;
-    const iso = `${m[3]}-${m[2]}-${m[1]}`;
-    if(iso > ultima) ultima = iso;
-  }
-  return ultima;
-}
-
 function buildAlerts(){
   const alerts = [];
   contracts.filter(isActiveContract).forEach(c=>{
@@ -4115,11 +4094,7 @@ function buildAlerts(){
     if(intervalo && c.fechaInicioContrato){
       const next = nextIpcDate(c.fechaInicioContrato, intervalo);
       const m = monthsUntil(toISO(next));
-      // Si el contrato ya se renovó/ajustó dentro de esta misma ventana de aviso, esa alerta ya
-      // quedó atendida y no se vuelve a mostrar.
-      const ultimaRenov = ultimaRenovacionContrato(c);
-      const yaAtendida = ultimaRenov && ultimaRenov >= toISO(addMonths(toISO(next), -4));
-      if(!yaAtendida && (m===0||m===1||m===2||m===3)){ alerts.push({c, tipo:'Ajuste de IPC', meses:m, fecha:toISO(next)}); }
+      if(m===0||m===1||m===2||m===3){ alerts.push({c, tipo:'Ajuste de IPC', meses:m, fecha:toISO(next)}); }
     }
   });
   return alerts;
@@ -4238,13 +4213,8 @@ function populateUpdateContractForm(id){
   const vencActual = contractEndDate(c);
   if(!vencActual){ alert('Este contrato no tiene una fecha de fin calculable (falta fecha de inicio o duración).'); return; }
 
-  // La renovación avanza de a UN año: solo se propone sumar un año si el contrato está por vencer
-  // (misma ventana de las alertas de vencimiento: hasta 3 meses antes) o ya venció. Si ya se
-  // renovó y su vencimiento todavía queda lejos, volver a abrir esta ventana (por ejemplo para
-  // ajustar el valor o el IPC) NO suma otro año — se propone mantener la fecha actual.
   const nuevaFin = new Date(vencActual);
-  const yaRenovado = monthsUntil(toISO(vencActual)) > 3;
-  if(!yaRenovado) nuevaFin.setUTCFullYear(nuevaFin.getUTCFullYear()+1);
+  nuevaFin.setUTCFullYear(nuevaFin.getUTCFullYear()+1);
 
   document.getElementById('cu-contratoId').value = id;
   const nemo = tenantNemo(c.tenantId) || tenantName(c.tenantId);
@@ -4252,7 +4222,7 @@ function populateUpdateContractForm(id){
   document.getElementById('cu-fecha').value = toISO(nuevaFin);
   // Este hint queda fijo mostrando el vencimiento actual del contrato (para comparar), no lo que
   // se vaya escribiendo en el campo — por eso NO usa el mecanismo genérico de refreshDateHints.
-  document.getElementById('cu-fecha-hint').textContent = `Vencimiento actual: ${formatDate(toISO(vencActual))}` + (yaRenovado ? ' — ya renovado, no se suma otro año (puedes cambiar la fecha si lo necesitas)' : '');
+  document.getElementById('cu-fecha-hint').textContent = `Vencimiento actual: ${formatDate(toISO(vencActual))}`;
   document.getElementById('cu-monto').value = c.montoArriendoPactado ? formatThousandsCLP(rawMoneyValue(c.montoArriendoPactado)) : '';
   document.getElementById('cu-monto-actual').value = c.montoArriendoPactado || '';
   document.getElementById('cu-motivo').value = 'solo_fecha';
@@ -4491,17 +4461,6 @@ async function submitContractUpdate(){
       if(isNaN(monto) || monto<=0){ alert('Ingresa un monto de arriendo válido.'); return; }
     }
     // Se aplica de inmediato al contrato vigente.
-    // Si el valor del arriendo cambió, se deja registrado desde qué mes rige: así los pagos de ese
-    // mes en adelante (incluso los ya ingresados con el valor anterior) se comparan con el nuevo.
-    if(motivo!=='solo_fecha' && Number(c.montoArriendoPactado||0)!==monto){
-      const mesCambio = hoy.slice(0,7);
-      // Se parte del historial completo (incluido el ajuste anterior inferido desde las notas, si
-      // lo hay) para que quede guardado de forma explícita y no se pierda al agregar este. Se
-      // guarda la fecha completa del ajuste (no solo el mes) para saber qué pagos fueron anteriores.
-      const previo = historialArriendoCrudo(c).filter(e=> e.mes!==mesCambio).map(e=>`${e.fecha||e.mes}:${e.monto}${e.manual?'!':''}`);
-      previo.push(`${hoy}:${monto}${motivo==='valor'?'!':''}`);
-      c.historialArriendo = previo.join('|');
-    }
     c.fechaFinContrato = fecha;
     c.montoArriendoPactado = monto;
     c.proximaDecisionMotivo = '';
@@ -4739,9 +4698,13 @@ function ubicacionDeMedidor(contratoId, medidor){
 }
 
 // ---- Lectura automática de boletas en PDF (por ahora ajustada al formato de Aguas Andinas) ----
-if(typeof pdfjsLib !== 'undefined'){
-  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-}
+// (las librerías externas se cargan con defer para no bloquear el primer pintado; por eso esto
+// se configura cuando la página terminó de cargar)
+window.addEventListener('load', ()=>{
+  if(typeof pdfjsLib !== 'undefined'){
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  }
+});
 async function extractPdfText(file){
   const buf = await file.arrayBuffer();
   const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
@@ -5212,21 +5175,6 @@ function boletaUrlAplicadaA(r){
   return { url: boleta.boletaUrl, servicio: boleta.servicio, mes: boleta.mes };
 }
 
-// Si a la lectura le corresponde una boleta del sector (por periodo) pero se guardó con OTRO
-// $/unidad (por ejemplo, se ingresó antes de subir la boleta y quedó con el valor del mes
-// anterior), el link no se muestra — y antes no había ninguna pista de por qué. Esto devuelve el
-// valor de la boleta para poder avisarlo y ofrecer corregirlo con un toque.
-function desajusteConBoleta(r){
-  if(r.boletaUrl || Number(r.montoManual||0)>0 || r.consumo===null) return null;
-  const sector = contratoSector(r.contratoId);
-  if(sector!==1 && sector!==2) return null;
-  const boleta = getBoletaParaLectura(r.servicio, sector, r.fechaLectura);
-  if(!boleta || !(Number(boleta.total)>0) || !(Number(boleta.consumo)>0)) return null;
-  const valorBoleta = Math.round(Number(boleta.total)/Number(boleta.consumo));
-  if(Math.abs(Number(r.valorUnitario||0) - valorBoleta) <= 1) return null;
-  return { valorBoleta };
-}
-
 // Arma la etiqueta legible "Servicio_Mes_Año" (ej: "Agua_Julio_2026") a partir del servicio y
 // el mes (AAAA-MM) de la boleta.
 function etiquetaBoleta(servicio, mes){
@@ -5402,11 +5350,6 @@ document.getElementById('form-lectura').addEventListener('submit', async e=>{
   const obj = { id: editingReading || uid() };
   readingFields.forEach(f=> obj[f] = document.getElementById('r-'+f).value);
   if(!obj.estado) obj.estado = 'Pendiente';
-
-  if(!obj.fechaLectura){
-    showResultModal('Falta la fecha de lectura. Es obligatoria para guardar la lectura.', false);
-    return;
-  }
 
   const lecturaAnteriorRef = buscarLecturaAnteriorParaValidar(obj.contratoId, obj.servicio, obj.fechaLectura, editingReading);
   if(lecturaAnteriorRef!==null && Number(obj.lecturaActual) < lecturaAnteriorRef){
@@ -5677,6 +5620,9 @@ function computeReadingsWithConsumption(){
   lecturasSargentoAldeaAgua.forEach(r=>{
     const mes = (r.fechaLectura||'').slice(0,7);
     if(!mes) return;
+    // Mejías (Sargento Aldea 1088): si su monto a pagar fue ingresado a mano, ese monto manda y
+    // no se reemplaza por el cálculo de la boleta del sector.
+    if(esContratoMejias(r.contratoId) && Number(r.montoManual)>0) return;
     const boleta = sectorBoletas.find(b=> b.servicio==='Agua' && b.sector===1 && b.mes===mes);
     if(!boleta || !(Number(boleta.total)>0)) return; // sin boleta de ese mes: se deja el cálculo normal
 
@@ -6180,7 +6126,7 @@ function computeFotosItemsPorSector(){
       servicios.push('Luz');
     }
     const { nombreContacto, telefono } = waContactoDe(c.id);
-    const mensaje = `Hola ${nombreContacto},\nMe puedes mandar la foto de la lectura de ${servicios.map(x=>x.toLowerCase()).join('/')} de este mes?\nGracias!`;
+    const mensaje = `Hola ${nombreContacto}! Te recordamos enviar la foto de la lectura de este mes (${mesActual}) de: ${servicios.join(' y ')}.\n\nGracias!`;
     porSector[sector].push({ contratoId:c.id, nombreContacto, telefono, servicios, mensaje });
   });
   waFotosItems = [...porSector[1], ...porSector[2]];
@@ -6265,12 +6211,7 @@ function computePendientesItems(){
     };
     let detalle = list.map(lineaServicioTexto).join('\n');
     const total = list.reduce((s,r)=>s+Number(r.monto||0),0);
-    // Sector 2 solo cobra agua: mensaje más corto, con la cuenta indicada junto al total. Si por
-    // algún motivo ese arrendatario tuviera otro servicio pendiente, se usa el mensaje general.
-    const soloAguaSector2 = contratoSector(contratoId)===2 && list.every(r=> r.servicio==='Agua');
-    const mensaje = soloAguaSector2
-      ? `Hola ${nombreContacto}, buenos días.\nAcá dejo el detalle del cobro del agua:\nTotal a pagar: *${money(total)}* (Cuenta Santander)\n${detalle}\nCualquier cosa me avisas.\nSaludos!`
-      : `Hola ${nombreContacto}, buenos días.\nAcá dejo el detalle del cobro de servicios:\nTotal a pagar: *${money(total)}*\n${detalle}\nRecuerda que el depósito de servicios va a la cuenta del Santander.\nCualquier cosa me avisas.\nSaludos!`;
+    const mensaje = `Hola ${nombreContacto}, buenos días.\nAcá dejo el detalle del cobro de servicios:\nTotal a pagar: *${money(total)}*\n${detalle}\nRecuerda que el depósito de servicios va a la cuenta del Santander.\nCualquier cosa me avisas.\nSaludos!`;
     const enviado = list.every(r=> r.avisoEnviado===true);
 
     // Resumen en pantalla (con íconos, sí funcionan bien en el navegador): total primero. Mismo
@@ -6286,11 +6227,6 @@ function computePendientesItems(){
       if(boletaInfo && !boletasYaEnResumen.has(boletaInfo.url)){
         boletaTag = ` · <a href="${esc(boletaInfo.url)}" target="_blank" rel="noopener">📄 ${esc(etiquetaBoleta(boletaInfo.servicio, boletaInfo.mes))}</a>`;
         boletasYaEnResumen.add(boletaInfo.url);
-      }
-      const desajuste = !boletaInfo ? desajusteConBoleta(r) : null;
-      if(desajuste){
-        const unidadV = r.servicio==='Luz' ? 'kWh' : 'm³';
-        boletaTag = ` · <span style="color:var(--brick);">⚠ Cobrado a ${money(r.valorUnitario)}/${unidadV}, la boleta es ${money(desajuste.valorBoleta)}/${unidadV}</span> <button type="button" class="btn btn-secondary" style="font-size:11.5px;padding:3px 8px;margin-top:2px;" onclick="event.stopPropagation();actualizarValorUnitarioLectura('${r.id}', ${desajuste.valorBoleta})">Usar valor de la boleta</button>`;
       }
       const ubicacion = ubicacionDeMedidor(r.contratoId, r.medidor);
       const servicioConUbicacion = ubicacion ? `${r.servicio} — ${esc(ubicacion)}` : r.servicio;
@@ -6438,7 +6374,7 @@ function renderHistorialTodos(){
   let list = payments.slice().reverse();
   list = sortRows('payments-todos', list, {
     contrato: p=>contractLabel(p.contratoId)||'', fechaPago: p=>p.fechaPago||'', montoPagado: p=>Number(p.montoPagado||0),
-    descuentos: p=>Number(p.descuentos||0), valorArriendo: p=>valorArriendoDePago(p), comentarios: p=>p.comentarios||''
+    descuentos: p=>Number(p.descuentos||0), valorArriendo: p=>Number(p.valorArriendo||0), comentarios: p=>p.comentarios||''
   });
 
   if(!list.length){ el.innerHTML = '<div class="empty">No hay pagos registrados para este filtro.</div>'; return; }
@@ -6459,7 +6395,7 @@ function renderHistorialTodos(){
     <td class="mono cell-stacked">
       <div>${money(p.montoPagado)}</div>
       ${Number(p.descuentos)?`<div class="cell-stacked-sub">Desc: ${money(p.descuentos)}</div>`:''}
-      ${p.valorArriendo?`<div class="cell-stacked-sub">Arriendo: ${money(valorArriendoDePago(p))}</div>`:''}
+      ${p.valorArriendo?`<div class="cell-stacked-sub">Arriendo: ${money(p.valorArriendo)}</div>`:''}
     </td>
     <td class="cell-comments">${commentCellHtml(p.comentarios)}<span class="row-actions-inline"><button class="table-action-btn" onclick="editPayment('${p.id}')" title="Editar">✏️</button><button class="table-action-btn danger" onclick="deletePayment('${p.id}')" title="Eliminar">🗑️</button></span></td>
   </tr>`;
@@ -7504,23 +7440,23 @@ function buildFlujoCajaChartSVG(rows, availableWidth){
     const cx = x + colW/2;
 
     const hIngreso = scaleYPos(d.ingresos);
-    bars += `<rect x="${x}" y="${zeroY-hIngreso}" width="${colW}" height="${hIngreso}" fill="var(--azul)" rx="1.5"><title>Ingresos: ${formatMM(d.ingresos)}</title></rect>`;
+    bars += `<rect x="${x}" y="${zeroY-hIngreso}" width="${colW}" height="${hIngreso}" fill="var(--azul)" rx="1.5"><title>Ingresos: ${money(d.ingresos)}</title></rect>`;
     if(d.ingresos>0){
       const txt = formatMM(d.ingresos).replace('MM','');
       const w = txt.length*fontSize*0.62+8, hPill = fontSize+5;
       const barTopY = zeroY-hIngreso;
       const y = (barTopY<=yLabelIngresoFija) ? yLabelIngresoFija : (barTopY-hPill/2-3);
-      labels += `<rect x="${cx-w/2}" y="${y-hPill/2-2}" width="${w}" height="${hPill}" rx="3" fill="var(--azul-oscuro)"/><text x="${cx}" y="${y+3.5}" font-size="${fontSize}" text-anchor="middle" fill="#fff" font-weight="700">${txt}</text>`;
+      labels += `<g class="chart-pill" data-tip="${esc('Ingresos · '+d.label+': '+money(d.ingresos))}"><rect x="${cx-w/2}" y="${y-hPill/2-2}" width="${w}" height="${hPill}" rx="3" fill="var(--azul-oscuro)"/><text x="${cx}" y="${y+3.5}" font-size="${fontSize}" text-anchor="middle" fill="#fff" font-weight="700">${txt}</text></g>`;
     }
 
     const hEgreso = scaleYNeg(d.totalEgresos);
-    bars += `<rect x="${x}" y="${zeroY}" width="${colW}" height="${hEgreso}" fill="var(--brick)" rx="1.5" opacity="0.88"><title>Egresos: ${formatMM(d.totalEgresos)}</title></rect>`;
+    bars += `<rect x="${x}" y="${zeroY}" width="${colW}" height="${hEgreso}" fill="var(--brick)" rx="1.5" opacity="0.88"><title>Egresos: ${money(d.totalEgresos)}</title></rect>`;
     if(d.totalEgresos>0){
       const txt = formatMM(d.totalEgresos).replace('MM','');
       const w = txt.length*fontSize*0.62+8, hPill = fontSize+5;
       const barBottomY = zeroY+hEgreso;
       const y = (barBottomY>=yLabelEgresoFija) ? yLabelEgresoFija : (barBottomY+hPill/2+3);
-      labels += `<rect x="${cx-w/2}" y="${y-hPill/2-2}" width="${w}" height="${hPill}" rx="3" fill="var(--brick)"/><text x="${cx}" y="${y+3.5}" font-size="${fontSize}" text-anchor="middle" fill="#fff" font-weight="700">${txt}</text>`;
+      labels += `<g class="chart-pill" data-tip="${esc('Egresos · '+d.label+': '+money(d.totalEgresos))}"><rect x="${cx-w/2}" y="${y-hPill/2-2}" width="${w}" height="${hPill}" rx="3" fill="var(--brick)"/><text x="${cx}" y="${y+3.5}" font-size="${fontSize}" text-anchor="middle" fill="#fff" font-weight="700">${txt}</text></g>`;
     }
 
     bars += `<text x="${cx}" y="${h-padB+18}" font-size="10.5" text-anchor="middle" fill="var(--ink-soft)" transform="rotate(-40 ${cx} ${h-padB+18})">${esc(d.label)}</text>`;
@@ -7531,7 +7467,7 @@ function buildFlujoCajaChartSVG(rows, availableWidth){
   bars += labels; // al final, para que ninguna barra vecina las tape
 
   const linePath = linePoints.map((p,i)=> (i===0?'M':'L')+p.x+' '+p.y).join(' ');
-  const dots = linePoints.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="3.2" fill="#fff" stroke="var(--gris-linea)" stroke-width="1.8"><title>Utilidad: ${formatMM(p.utilidad)}</title></circle>`).join('');
+  const dots = linePoints.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="3.2" fill="#fff" stroke="var(--gris-linea)" stroke-width="1.8"><title>Utilidad: ${money(p.utilidad)}</title></circle>`).join('');
 
   const svg = `<svg viewBox="0 0 ${barsSvgW} ${h}" width="${barsSvgW}" height="${h}" style="display:block;">
     <line x1="0" y1="${zeroY}" x2="${barsSvgW}" y2="${zeroY}" stroke="var(--gris-linea)" stroke-width="1"/>
@@ -7780,95 +7716,7 @@ function th(tableId, key, label){
 // el valorArriendo explícito más reciente registrado en un pago de ESE contrato hasta ese mes
 // (inclusive). Evita usar el monto pactado ACTUAL para meses antiguos donde el arriendo era
 // otro — que es justo lo que generaba cifras retroactivas incorrectas.
-// ---- Historial de cambios de valor del arriendo (IPC o ajuste de valor) ----
-// Cuando el arriendo se actualiza desde "Renovar o finalizar contrato", el nuevo valor rige desde
-// ese mes en adelante — aunque los pagos de esos meses hayan quedado guardados con el valor
-// anterior. Se guarda como "AAAA-MM:monto|AAAA-MM:monto" en c.historialArriendo. Para contratos
-// que se ajustaron antes de que existiera este registro, se infiere con la fecha del último
-// ajuste (IPC o valor) y el monto vigente actual.
-// Fechas (ISO) de los ajustes de valor/IPC hechos desde "Renovar o finalizar contrato", leídas de
-// las notas que esa ventana deja en infoGeneral y del registro del último ajuste de IPC.
-function fechasAjustesValor(c){
-  const fechas = [];
-  if(c.ultimoAjusteIPCFecha) fechas.push(c.ultimoAjusteIPCFecha);
-  const etiquetas = ['ipc','valor'].map(k=> CU_MOTIVO_LABELS[k]);
-  const re = /\[(\d{2})\/(\d{2})\/(\d{4})\]\s*([^|]*)/g;
-  let m;
-  while((m = re.exec(c.infoGeneral||'')) !== null){
-    if(etiquetas.some(e=> m[4].trim().startsWith(e))) fechas.push(`${m[3]}-${m[2]}-${m[1]}`);
-  }
-  return fechas;
-}
-// Entradas tal como se guardaron: { mes:'AAAA-MM', fecha:'AAAA-MM-DD'|null, monto }.
-function historialArriendoCrudo(c){
-  const lista = [];
-  String(c.historialArriendo||'').split('|').forEach(t=>{
-    const [d,m0] = t.split(':');
-    const manual = String(m0||'').endsWith('!');
-    const m = String(m0||'').replace('!','');
-    const mm = /^(\d{4}-\d{2})(-\d{2})?$/.exec(d||'');
-    if(mm && Number(m)>0) lista.push({ mes:mm[1], fecha: mm[2] ? d : null, monto:Number(m), manual });
-  });
-  const ult = ultimaRenovacionContrato(c, ['ipc','valor']);
-  if(ult && Number(c.montoArriendoPactado)>0 && !lista.some(e=> e.mes >= ult.slice(0,7))){
-    const etqValor = CU_MOTIVO_LABELS['valor'];
-    const [yy,mo2,dd] = ult.split('-');
-    const manualInf = new RegExp('\\['+dd+'/'+mo2+'/'+yy+'\\]\\s*'+etqValor.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).test(c.infoGeneral||'');
-    lista.push({ mes: ult.slice(0,7), fecha: ult, monto: Number(c.montoArriendoPactado), manual: manualInf });
-  }
-  return lista;
-}
-// Entradas con el mes desde el que realmente rige cada valor. Si el ajuste se registró DESPUÉS de
-// que ya había un pago de ese mismo mes (hecho antes de la fecha del ajuste), ese mes ya quedó
-// pagado con el valor anterior: el valor nuevo rige desde el mes siguiente. Sin esto, registrar el
-// ajuste a mitad de mes dejaba "deuda" en un mes que se había pagado completo.
-function historialArriendoDe(c){
-  const fechasConocidas = fechasAjustesValor(c);
-  return historialArriendoCrudo(c).map(e=>{
-    let fecha = e.fecha;
-    if(!fecha){
-      const delMes = fechasConocidas.filter(f=> f.slice(0,7)===e.mes).sort();
-      fecha = delMes.length ? delMes[delMes.length-1] : null;
-    }
-    // Un valor ingresado manualmente (motivo "valor") rige siempre desde el mes en que se guardó.
-    // Un ajuste por IPC no cambia un mes que ya se pagó completo antes de registrarlo.
-    let desde = e.mes;
-    if(!e.manual && fecha && payments.some(pg=> pg.contratoId===c.id && pg.fechaPago && pg.fechaPago.slice(0,7)===e.mes && pg.fechaPago < fecha)){
-      let y = Number(e.mes.slice(0,4)), mo = Number(e.mes.slice(5,7))+1;
-      if(mo>12){ mo = 1; y++; }
-      desde = `${y}-${String(mo).padStart(2,'0')}`;
-    }
-    return { desde, monto:e.monto };
-  }).sort((a,b)=> a.desde.localeCompare(b.desde));
-}
-// Valor que rige en ese mes según el historial, o null si el mes es anterior a todo cambio
-// registrado (en ese caso se usa el valor guardado en los pagos, como siempre).
-function valorArriendoPorCambio(contratoId, year, month){
-  const c = contracts.find(x=>x.id===contratoId);
-  if(!c) return null;
-  const cutoff = `${year}-${String(month+1).padStart(2,'0')}`;
-  const aplicables = historialArriendoDe(c).filter(e=> e.desde <= cutoff);
-  return aplicables.length ? aplicables[aplicables.length-1].monto : null;
-}
-// Valor de arriendo que se muestra/exporta para un pago: si el contrato tuvo un cambio de valor
-// (IPC o ajuste) que rige en el mes del pago, se usa ese; si no, el guardado en el pago.
-function valorArriendoDePago(p){
-  if(!(Number(p.valorArriendo||0)>0) || !p.fechaPago) return Number(p.valorArriendo||0);
-  const [y,m] = p.fechaPago.split('-');
-  return valorArriendoPorCambio(p.contratoId, Number(y), Number(m)-1) || Number(p.valorArriendo||0);
-}
-// Arriendo esperado de un mes: primero un cambio de valor registrado; si no, el valor guardado
-// en los pagos de ese mes; si no, el histórico más cercano.
-function valorArriendoDelMes(contratoId, year, month, pagosMes, fallback){
-  const porCambio = valorArriendoPorCambio(contratoId, year, month);
-  if(porCambio) return porCambio;
-  const valoresPeriodo = (pagosMes||[]).map(p=>Number(p.valorArriendo||0)).filter(v=>v>0);
-  return valoresPeriodo.length ? Math.max(...valoresPeriodo) : historicalValorArriendo(contratoId, year, month, fallback);
-}
-
 function historicalValorArriendo(contratoId, year, month, fallback){
-  const porCambio = valorArriendoPorCambio(contratoId, year, month);
-  if(porCambio) return porCambio;
   const cutoff = `${year}-${String(month+1).padStart(2,'0')}`;
   const conocidos = payments
     .filter(p=> p.contratoId===contratoId && Number(p.valorArriendo||0)>0 && p.fechaPago)
@@ -7881,23 +7729,15 @@ function historicalValorArriendo(contratoId, year, month, fallback){
   return fallback;
 }
 
-// incluirCobranza=true (solo para el histograma): además de los meses de arriendo, incluye los
-// meses POSTERIORES al término que tengan pagos de cobranza de deuda (con arriendo pactado $0),
-// para que lo pagado del histograma refleje todo lo realmente cobrado. Sin el flag (cálculo de
-// deuda/saldo) la serie queda igual que siempre, para no contar dos veces esos pagos.
-function computeContratoMonthlySeries(contratoId, incluirCobranza){
+function computeContratoMonthlySeries(contratoId){
   const c = contracts.find(x=>x.id===contratoId);
   if(!c) return [];
   const desde = effectiveDebtStartDate(contratoId);
   if(!desde) return [];
   let months = monthsBetween(desde).slice().reverse();
-  let finY = null, finM = null;
   if(!isActiveContract(c) && c.fechaTermino){
-    finY = Number(c.fechaTermino.slice(0,4)); finM = Number(c.fechaTermino.slice(5,7))-1;
-    months = months.filter(({year,month})=>{
-      if(year<finY || (year===finY && month<=finM)) return true;
-      return incluirCobranza && payments.some(p=>p.contratoId===contratoId && sameYearMonth(p.fechaPago,year,month));
-    });
+    const finY = Number(c.fechaTermino.slice(0,4)), finM = Number(c.fechaTermino.slice(5,7))-1;
+    months = months.filter(({year,month})=> year<finY || (year===finY && month<=finM));
   }
   const montoContrato = Number(c.montoArriendoPactado||0);
   return months.map(({year,month})=>{
@@ -7905,9 +7745,9 @@ function computeContratoMonthlySeries(contratoId, incluirCobranza){
     const pagado = pagosMes.reduce((s,p)=>s+Number(p.montoPagado||0),0);
     const descuento = pagosMes.reduce((s,p)=>s+Number(p.descuentos||0),0);
     let monto = 0;
-    const despuesDelTermino = finY!==null && (year>finY || (year===finY && month>finM));
-    if(!despuesDelTermino && !estaEnMesDeGracia(c, year, month)){
-      monto = valorArriendoDelMes(contratoId, year, month, pagosMes, montoContrato);
+    if(!estaEnMesDeGracia(c, year, month)){
+      const valoresPeriodo = pagosMes.map(p=>Number(p.valorArriendo||0)).filter(v=>v>0);
+      monto = valoresPeriodo.length ? Math.max(...valoresPeriodo) : historicalValorArriendo(contratoId, year, month, montoContrato);
     }
     return { year, month, monto, pagado, descuento, label: MESES_ES[month].slice(0,3)+' '+String(year).slice(2) };
   });
@@ -8016,7 +7856,7 @@ function correspondeAlPactado(c, year, month, vigenteEseMes, tuvoPagoEseMes){
   return vigenteEseMes || tuvoPagoEseMes;
 }
 
-function computeGlobalMonthlySeries(excluirContrato, incluirCobranza){
+function computeGlobalMonthlySeries(excluirContrato){
   // Se consideran TODOS los contratos (activos e históricos), salvo que se pase una función
   // "excluirContrato" para dejar fuera algunos específicos (usado por el flujo de caja, para no
   // contar contratos que no forman parte de la empresa por ahora — ver más abajo).
@@ -8046,15 +7886,11 @@ function computeGlobalMonthlySeries(excluirContrato, incluirCobranza){
       // Para un contrato YA FINALIZADO, solo cuentan los pagos anteriores a su término (cuando
       // todavía era un arriendo activo) — los pagos posteriores son cobranza de la deuda pactada,
       // no arriendo del mes, y no deben sumarse al "arriendo pactado" ni al pagado de este gráfico.
-      let pagosCobranzaMes = [];
       if(!isActiveContract(c) && c.fechaTermino){
-        if(incluirCobranza) pagosCobranzaMes = pagosMes.filter(p=> p.fechaPago && p.fechaPago >= c.fechaTermino);
         pagosMes = pagosMes.filter(p=> p.fechaPago && p.fechaPago < c.fechaTermino);
       }
-      // Con incluirCobranza (histograma), lo cobrado de la deuda de un contrato histórico se suma
-      // al pagado/descuento del mes, pero NO al pactado (que se calcula con pagosMes, sin ellos).
-      const pagadoC = pagosMes.reduce((s,p)=>s+Number(p.montoPagado||0),0) + pagosCobranzaMes.reduce((s,p)=>s+Number(p.montoPagado||0),0);
-      const descC = pagosMes.reduce((s,p)=>s+Number(p.descuentos||0),0) + pagosCobranzaMes.reduce((s,p)=>s+Number(p.descuentos||0),0);
+      const pagadoC = pagosMes.reduce((s,p)=>s+Number(p.montoPagado||0),0);
+      const descC = pagosMes.reduce((s,p)=>s+Number(p.descuentos||0),0);
 
       const vigenteEseMes = contratoVigenteAlPrincipioDeMes(c, year, month);
       const tuvoPagoEseMes = pagosMes.length>0;
@@ -8070,7 +7906,8 @@ function computeGlobalMonthlySeries(excluirContrato, incluirCobranza){
           // de ese mes, o el más cercano conocido) — NO el monto pactado actual, que para un
           // contrato ya finalizado (como uno con deuda) puede haber quedado en $0 o desactualizado
           // y borraría sus meses realmente pagados.
-          montoC = valorArriendoDelMes(c.id, year, month, pagosMes, Number(c.montoArriendoPactado||0));
+          const valoresPeriodo = pagosMes.map(p=>Number(p.valorArriendo||0)).filter(v=>v>0);
+          montoC = valoresPeriodo.length ? Math.max(...valoresPeriodo) : historicalValorArriendo(c.id, year, month, Number(c.montoArriendoPactado||0));
         }
       }
       monto += montoC; pagado += pagadoC; descuento += descC;
@@ -8121,7 +7958,7 @@ function renderResumenChart(contratoId){
   groupSel.value = chartGroupLevel;
 
   if(!contratoId){
-    const series = computeGlobalMonthlySeries(undefined, true);
+    const series = computeGlobalMonthlySeries();
     if(!series.length){
       yearSel.innerHTML = '<option value="">—</option>';
       container.innerHTML = '<div class="empty">Registra contratos y pagos para ver la evolución mensual.</div>';
@@ -8136,7 +7973,7 @@ function renderResumenChart(contratoId){
     return;
   }
 
-  const series = computeContratoMonthlySeries(contratoId, true);
+  const series = computeContratoMonthlySeries(contratoId);
   if(!series.length){
     yearSel.innerHTML = '<option value="">—</option>';
     container.innerHTML = '<div class="empty">Este contrato no tiene fecha de inicio registrada.</div>';
@@ -8258,7 +8095,7 @@ function renderChartAtScale(rows, layout, scaleRows){
     const hDesc = scaleYPos(d.descuento);
     const saldo = d.monto - (d.pagado + d.descuento); // >0 = deuda del periodo, <0 = saldo a favor
 
-    bars += `<rect x="${x}" y="${zeroY-hPagado}" width="${colW}" height="${hPagado}" fill="var(--azul)" rx="1.5"><title>Pagado: ${formatMM(d.pagado)}</title></rect>`;
+    bars += `<rect x="${x}" y="${zeroY-hPagado}" width="${colW}" height="${hPagado}" fill="var(--azul)" rx="1.5"><title>Pagado: ${money(d.pagado)}</title></rect>`;
     if(d.pagado>0){
       // Sin el sufijo "MM" en la etiqueta visible (se aclara una sola vez abajo del gráfico).
       // Con fondo azul oscuro (píldora), igual que la etiqueta de arriendo pactado.
@@ -8270,37 +8107,37 @@ function renderChartAtScale(rows, layout, scaleRows){
       // entre sí); si la barra es más corta que eso, la etiqueta se dibuja justo arriba del
       // tope de ESA barra en particular, para que no desaparezca simplemente por ser bajita.
       const yEtiqueta = (barTopY <= yLabelPagadoFija) ? yLabelPagadoFija : (barTopY - hPillPagado/2 - 3);
-      pagadoLabels += `<rect x="${cx-wPagado/2}" y="${yEtiqueta-hPillPagado/2-2}" width="${wPagado}" height="${hPillPagado}" rx="3" fill="var(--azul-oscuro)"/>`;
-      pagadoLabels += `<text x="${cx}" y="${yEtiqueta+3.5}" font-size="${fontPagado}" text-anchor="middle" fill="#fff" font-weight="700">${numTxt}</text>`;
+      pagadoLabels += `<g class="chart-pill" data-tip="${esc('Pagado · '+d.label+': '+money(d.pagado))}"><rect x="${cx-wPagado/2}" y="${yEtiqueta-hPillPagado/2-2}" width="${wPagado}" height="${hPillPagado}" rx="3" fill="var(--azul-oscuro)"/>`
+        + `<text x="${cx}" y="${yEtiqueta+3.5}" font-size="${fontPagado}" text-anchor="middle" fill="#fff" font-weight="700">${numTxt}</text></g>`;
     }
-    bars += `<rect x="${x}" y="${zeroY-hPagado-hDesc}" width="${colW}" height="${hDesc}" fill="var(--azul-claro)" rx="1.5"><title>Descuento: ${formatMM(d.descuento)}</title></rect>`;
+    bars += `<rect x="${x}" y="${zeroY-hPagado-hDesc}" width="${colW}" height="${hDesc}" fill="var(--azul-claro)" rx="1.5"><title>Descuento: ${money(d.descuento)}</title></rect>`;
 
     if(saldo > 0){
       const hDeuda = scaleYPos(saldo);
       const yTop = zeroY - hPagado - hDesc;
-      bars += `<rect x="${x}" y="${yTop-hDeuda}" width="${colW}" height="${hDeuda}" fill="var(--brick)" rx="1.5" opacity="0.9"><title>Deuda del periodo: ${formatMM(saldo)}</title></rect>`;
+      bars += `<rect x="${x}" y="${yTop-hDeuda}" width="${colW}" height="${hDeuda}" fill="var(--brick)" rx="1.5" opacity="0.9"><title>Deuda del periodo: ${money(saldo)}</title></rect>`;
     } else if(saldo < 0){
       const hFavor = scaleYNeg(-saldo);
-      bars += `<rect x="${x}" y="${zeroY}" width="${colW}" height="${hFavor}" fill="var(--teal-dark)" rx="1.5" opacity="0.85"><title>Saldo a favor del periodo: ${formatMM(-saldo)}</title></rect>`;
+      bars += `<rect x="${x}" y="${zeroY}" width="${colW}" height="${hFavor}" fill="var(--teal-dark)" rx="1.5" opacity="0.85"><title>Saldo a favor del periodo: ${money(-saldo)}</title></rect>`;
     }
 
     bars += `<text x="${cx}" y="${h-padB+18}" font-size="10.5" text-anchor="middle" fill="var(--ink-soft)" transform="rotate(-40 ${cx} ${h-padB+18})">${esc(d.label)}</text>`;
 
     const yPactado = zeroY - scaleYPos(d.monto);
-    linePoints.push({x:cx, y:yPactado, monto:d.monto});
+    linePoints.push({x:cx, y:yPactado, monto:d.monto, label:d.label});
   });
   bars += pagadoLabels; // recién ahora, después de TODAS las barras, para que ninguna las tape
 
   const linePath = linePoints.map((p,i)=> (i===0?'M':'L')+p.x+' '+p.y).join(' ');
-  const dots = linePoints.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="3.2" fill="#fff" stroke="var(--gris-linea)" stroke-width="1.8"><title>Arriendo pactado: ${formatMM(p.monto)}</title></circle>`).join('');
+  const dots = linePoints.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="3.2" fill="#fff" stroke="var(--gris-linea)" stroke-width="1.8"><title>Arriendo pactado: ${money(p.monto)}</title></circle>`).join('');
   // Etiqueta del arriendo pactado con fondo azul oscuro (misma paleta que la barra de "Pagado",
   // más armonioso que negro puro), en el mismo tamaño que la etiqueta de pagado en desktop.
   const lineLabels = linePoints.map(p=>{
     const txt = formatMM(p.monto).replace('MM','');
     const w = txt.length*fontPactado*0.62 + 8; // ancho aproximado según tamaño y cantidad de caracteres
     const hPill = fontPactado + 5;
-    return `<rect x="${p.x-w/2}" y="${p.y-8-hPill}" width="${w}" height="${hPill}" rx="3" fill="#6B7280"/>
-    <text x="${p.x}" y="${p.y-8-hPill/2+fontPactado*0.35}" font-size="${fontPactado}" text-anchor="middle" fill="#fff" font-weight="700">${txt}</text>`;
+    return `<g class="chart-pill" data-tip="${esc('Arriendo pactado · '+p.label+': '+money(p.monto))}"><rect x="${p.x-w/2}" y="${p.y-8-hPill}" width="${w}" height="${hPill}" rx="3" fill="#6B7280"/>
+    <text x="${p.x}" y="${p.y-8-hPill/2+fontPactado*0.35}" font-size="${fontPactado}" text-anchor="middle" fill="#fff" font-weight="700">${txt}</text></g>`;
   }).join('');
 
   const gridSteps = [0,0.25,0.5,0.75,1];
@@ -8395,34 +8232,14 @@ function buildStackedColumnChartSVG(rows, availableWidth){
 
 // ---------- MATRIZ DE PAGOS: Arrendatario × Mes ----------
 let matrixVerTodo = false;
-// Los pagos guardados SIN fecha no se pueden ubicar en ningún mes, así que no aparecen en esta
-// matriz (ni en el histograma). Antes podía pasar por un error del formulario que dejaba la
-// fecha vacía. Se avisan arriba de la tabla, con un botón para ponerles la fecha.
 function renderResumenMatrix(){
-  renderResumenMatrixCore();
-  const el = document.getElementById('resumen-matrix');
-  if(!el) return;
-  const filtro = document.getElementById('matrix-tenant-filter').value;
-  const sinFecha = payments.filter(p=> !p.fechaPago && (!filtro || p.contratoId===filtro));
-  if(!sinFecha.length) return;
-  const filas = sinFecha.slice(0,15).map(p=>`<div style="display:flex;align-items:center;gap:8px;justify-content:space-between;padding:6px 0;border-top:1px solid var(--border);">
-      <span>${esc(contractLabel(p.contratoId))} — <b>${money(Number(p.montoPagado||0))}</b>${Number(p.descuentos||0)?` (desc. ${money(Number(p.descuentos))})`:''}</span>
-      <button type="button" class="btn btn-secondary" style="font-size:12px;padding:4px 10px;white-space:nowrap;" onclick="editPaymentFromModal('${p.id}')">Poner fecha</button>
-    </div>`).join('');
-  el.innerHTML = `<div style="background:var(--brick-soft);border:1px solid var(--brick);border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:13px;">
-    <div style="font-weight:700;color:var(--brick);margin-bottom:4px;">⚠ ${sinFecha.length} pago${sinFecha.length>1?'s':''} sin fecha — no se pueden mostrar en ningún mes</div>
-    ${filas}${sinFecha.length>15?`<div style="padding-top:6px;">…y ${sinFecha.length-15} más.</div>`:''}
-  </div>` + el.innerHTML;
-}
-function renderResumenMatrixCore(){
   const el = document.getElementById('resumen-matrix');
   if(!el) return;
 
-  // Se incluyen TODOS los contratos vigentes (hayan registrado pagos o no — si no pagaron justamente
-  // hay que verlos) y, de los históricos, solo los que tengan al menos un pago registrado.
+  // Se incluyen todos los contratos (activos e históricos) que tengan al menos un pago registrado.
   const contractIdsConPago = new Set(payments.map(p=>p.contratoId));
   const allRows = contracts
-    .filter(c=> isActiveContract(c) || contractIdsConPago.has(c.id))
+    .filter(c=> contractIdsConPago.has(c.id))
     .map(c=> ({
       c,
       label: contractLabel(c.id),
@@ -8436,12 +8253,7 @@ function renderResumenMatrixCore(){
       return a.label.localeCompare(b.label);
     });
 
-  // El período parte desde el pago más antiguo o desde el inicio del contrato vigente más antiguo
-  // (lo que ocurra primero), para que un contrato vigente sin pagos igual tenga sus meses.
-  const fechas = [
-    ...payments.map(p=>p.fechaPago).filter(Boolean),
-    ...allRows.filter(r=>!r.historico).map(r=> effectiveDebtStartDate(r.c.id)).filter(Boolean)
-  ].sort();
+  const fechas = payments.map(p=>p.fechaPago).filter(Boolean).sort();
   if(!allRows.length || !fechas.length){ el.innerHTML = '<div class="empty">No hay pagos registrados para mostrar la matriz.</div>'; return; }
 
   // monthsBetween ya devuelve del más reciente al más antiguo (orden descendente).
@@ -8480,24 +8292,11 @@ function renderResumenMatrixCore(){
     sumas[p.contratoId][key].descuento += Number(p.descuentos||0);
   });
 
-  // Los contratos VIGENTES siempre aparecen (ya empezaron) aunque no hayan registrado pagos; los
-  // históricos, solo si tuvieron movimiento en el período visible.
-  const claveMasReciente = mostrarMonths.length ? `${mostrarMonths[0].year}-${String(mostrarMonths[0].month+1).padStart(2,'0')}` : '';
-  const rows = rows0.filter(r=>
-    (!r.historico && (!r.startKey || r.startKey <= claveMasReciente))
-    || Object.keys(sumas[r.c.id]).some(k=> clavesVisibles.has(k))
-  );
+  // Solo se muestran arrendatarios que tuvieron algún movimiento de pago dentro del período
+  // actualmente visible (no simplemente "alguna vez tuvieron un pago").
+  const rows = rows0.filter(r=> Object.keys(sumas[r.c.id]).some(k=> clavesVisibles.has(k)));
 
-  // El botón para ver todos los períodos se arma antes de cualquier retorno: si el arrendatario no
-  // tiene movimientos en los últimos 2 meses la tabla queda vacía, y justamente ahí hace falta el
-  // botón para poder ver los meses anteriores.
-  const toggleHtml = (!yearFiltro && total>2) ? `<div class="table-scroll-toggle">
-    <button type="button" class="btn btn-secondary" onclick="matrixVerTodo=!matrixVerTodo;renderResumenMatrix();">
-      ${matrixVerTodo ? 'Ver solo los últimos 2 meses' : `Ver todo (${total} meses)`}
-    </button>
-  </div>` : '';
-
-  if(!rows.length || !mostrarMonths.length){ el.innerHTML = '<div class="empty">No hay arrendatarios con movimientos de pago en el período visible.</div>' + toggleHtml; return; }
+  if(!rows.length || !mostrarMonths.length){ el.innerHTML = '<div class="empty">No hay arrendatarios con movimientos de pago en el período visible.</div>'; return; }
 
   // Orden de las filas:
   // 1) Contratos activos sin ningún registro en el último período visible (máxima urgencia)
@@ -8516,7 +8315,10 @@ function renderResumenMatrixCore(){
       if(d.pagado===0 && d.descuento===0) return 1; // pagó $0
       // Se compara contra el monto esperado ese mes, para distinguir pago parcial de pago completo.
       const pagosMes = payments.filter(p=> p.contratoId===r.c.id && p.fechaPago && p.fechaPago.slice(0,7)===ultimoKey);
-      const montoEsperado = valorArriendoDelMes(r.c.id, Number(ultimoAnio), Number(ultimoMesNum)-1, pagosMes, Number(r.c.montoArriendoPactado||0));
+      const valoresPeriodo = pagosMes.map(p=>Number(p.valorArriendo||0)).filter(v=>v>0);
+      const montoEsperado = valoresPeriodo.length
+        ? Math.max(...valoresPeriodo)
+        : historicalValorArriendo(r.c.id, Number(ultimoAnio), Number(ultimoMesNum)-1, Number(r.c.montoArriendoPactado||0));
       if(montoEsperado>0 && (d.pagado+d.descuento) < montoEsperado) return 4; // pagó menos de lo pactado
       return 5; // pagó todo
     }
@@ -8554,7 +8356,10 @@ function renderResumenMatrixCore(){
         let bgParcial = '';
         if(!r.historico){
           const pagosMes = payments.filter(p=> p.contratoId===r.c.id && p.fechaPago && p.fechaPago.slice(0,7)===key);
-          const montoEsperado = valorArriendoDelMes(r.c.id, year, month, pagosMes, Number(r.c.montoArriendoPactado||0));
+          const valoresPeriodo = pagosMes.map(p=>Number(p.valorArriendo||0)).filter(v=>v>0);
+          const montoEsperado = valoresPeriodo.length
+            ? Math.max(...valoresPeriodo)
+            : historicalValorArriendo(r.c.id, year, month, Number(r.c.montoArriendoPactado||0));
           if(montoEsperado>0 && (d.pagado+d.descuento) < montoEsperado) bgParcial = 'background:#FBEEEA;';
         }
         return `<td class="mono cell-stacked" style="text-align:center;${bgParcial}" ${bgParcial?'title="Pagó menos de lo pactado ese mes"':''}>
@@ -8588,6 +8393,11 @@ function renderResumenMatrixCore(){
   }).join('');
   const totalRow = `<tr class="matrix-total-row"><td>Total</td>${totalCells}</tr>`;
 
+  const toggleHtml = (!yearFiltro && total>2) ? `<div class="table-scroll-toggle">
+    <button type="button" class="btn btn-secondary" onclick="matrixVerTodo=!matrixVerTodo;renderResumenMatrix();">
+      ${matrixVerTodo ? 'Ver solo los últimos 2 meses' : `Ver todo (${total} meses)`}
+    </button>
+  </div>` : '';
 
   el.innerHTML = `<div class="table-scroll"><table><thead><tr><th>Arrendatario</th>${headerCells}</tr></thead><tbody>${bodyRows}${totalRow}</tbody></table></div>${toggleHtml}`;
 
@@ -8636,65 +8446,6 @@ function setSearchableSelectValue(selectId, value){
     const opt = select.options[select.selectedIndex];
     if(input) input.value = opt ? opt.textContent.trim() : '';
   }
-}
-
-// En mobile (<=860px) los combobox buscables abren esta pantalla completa con buscador y lista
-// en vez del desplegable pequeño, que se veía apretado. En escritorio se mantiene el desplegable.
-const SX_MOBILE_MAX = 860;
-function sxEsMobile(){ return window.innerWidth <= SX_MOBILE_MAX; }
-let sxPickerAbiertoEn = 0;
-function sxOpenPicker(select, titulo, onPick){
-  let ov = document.getElementById('sx-picker-overlay');
-  if(!ov){
-    ov = document.createElement('div');
-    ov.id = 'sx-picker-overlay';
-    ov.innerHTML = '<div class="sx-head"><div class="sx-title"></div><button type="button" class="sx-close" aria-label="Cerrar">✕</button></div>'
-      + '<input type="text" class="sx-search" autocomplete="off" placeholder="🔎 Escribe para filtrar…">'
-      + '<div class="sx-list"></div>';
-    document.body.appendChild(ov);
-  }
-  const titleEl = ov.querySelector('.sx-title');
-  const search = ov.querySelector('.sx-search');
-  const list = ov.querySelector('.sx-list');
-  const closeBtn = ov.querySelector('.sx-close');
-  titleEl.textContent = titulo || 'Seleccionar';
-  search.value = '';
-
-  function build(){
-    const term = search.value.toLowerCase().trim();
-    const opts = Array.from(select.options);
-    const reset = opts.find(o=>o.value==='');
-    const rest = opts.filter(o=>o.value!=='').filter(o=>{
-      if(!term) return true;
-      return (o.textContent.trim()+' '+(o.dataset.search||'')).toLowerCase().includes(term);
-    });
-    let html = '';
-    if(reset) html += `<div class="sx-item sx-reset${select.value===''?' sx-selected':''}" data-value="">${esc(reset.textContent.trim())}</div>`;
-    html += rest.map(o=>`<div class="sx-item${o.value===select.value?' sx-selected':''}" data-value="${esc(o.value)}">${esc(o.textContent.trim())}</div>`).join('');
-    if(!rest.length) html += '<div class="sx-empty">Sin resultados</div>';
-    list.innerHTML = html;
-  }
-  function close(){
-    ov.style.display = 'none';
-    search.oninput = null; list.onclick = null; closeBtn.onclick = null;
-  }
-  search.oninput = build;
-  closeBtn.onclick = close;
-  list.onclick = e=>{
-    // Ignora el "clic fantasma" que el mismo toque que abrió la pantalla puede disparar encima.
-    if(Date.now() - sxPickerAbiertoEn < 400) return;
-    const item = e.target.closest('.sx-item');
-    if(!item) return;
-    onPick(item.dataset.value);
-    close();
-  };
-  build();
-  sxPickerAbiertoEn = Date.now();
-  ov.style.display = 'flex';
-  list.scrollTop = 0;
-  // Se enfoca el buscador de inmediato (dentro del mismo toque que abrió la pantalla, para que
-  // el navegador mobile lo permita) — así el teclado aparece solo y se puede escribir de una vez.
-  search.focus();
 }
 
 function makeSearchable(selectId){
@@ -8765,32 +8516,10 @@ function makeSearchable(selectId){
   function limpiarYAbrirSiEstabaCerrado(){
     if(dropdown.style.display==='none'){ input.value=''; openDropdown(true); }
   }
-  // Mobile: en vez del desplegable, se abre una pantalla completa (ver sxOpenPicker). El campo
-  // queda de solo lectura para que no aparezca el teclado detrás.
-  function etiquetaDelCampo(){
-    const f = select.closest('.field');
-    const lab = f && f.querySelector('label');
-    return lab ? lab.textContent.replace('*','').trim() : 'Seleccionar';
-  }
-  function abrirModalMobile(){
-    input.blur();
-    sxOpenPicker(select, etiquetaDelCampo(), value=>{
-      select.value = value;
-      syncFromSelect();
-      select.dispatchEvent(new Event('change',{bubbles:true}));
-    });
-  }
-  function aplicarModoMobile(){
-    input.readOnly = sxEsMobile();
-    input.placeholder = sxEsMobile() ? '🔎 Toca para elegir…' : '🔎 Haz clic para ver la lista o escribe para filtrar…';
-  }
-  aplicarModoMobile();
-  window.addEventListener('resize', aplicarModoMobile);
-
-  input.addEventListener('focus', ()=>{ if(sxEsMobile()) return; input.value=''; openDropdown(true); });
-  input.addEventListener('click', ()=>{ if(sxEsMobile()) abrirModalMobile(); else limpiarYAbrirSiEstabaCerrado(); });
-  input.addEventListener('touchstart', ()=>{ if(!sxEsMobile()) limpiarYAbrirSiEstabaCerrado(); }, {passive:true});
-  input.addEventListener('input', ()=>{ if(sxEsMobile()) return; buildList(input.value); dropdown.style.display='block'; });
+  input.addEventListener('focus', ()=>{ input.value=''; openDropdown(true); });
+  input.addEventListener('click', limpiarYAbrirSiEstabaCerrado);
+  input.addEventListener('touchstart', limpiarYAbrirSiEstabaCerrado, {passive:true});
+  input.addEventListener('input', ()=>{ buildList(input.value); dropdown.style.display='block'; });
 
   dropdown.addEventListener('mousedown', e=>{
     const item = e.target.closest('.dropdown-item');
